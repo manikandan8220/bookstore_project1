@@ -1,0 +1,101 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="bg-white p-3 rounded-4 shadow-sm">
+      <form method="get" class="row gy-2 gx-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label">Search (Title/Author)</label>
+          <input type="text" name="q" value="{{ params.q }}" class="form-control form-chip" placeholder="e.g., Django">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Author</label>
+          <input type="text" name="author" value="{{ params.author }}" class="form-control form-chip" placeholder="Author name">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select form-chip">
+            <option value="">All</option>
+            {% for c in categories %}
+              <option value="{{ c.slug }}" {% if params.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Price Min</label>
+          <input type="number" step="0.01" name="price_min" value="{{ params.price_min }}" class="form-control form-chip">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Price Max</label>
+          <input type="number" step="0.01" name="price_max" value="{{ params.price_max }}" class="form-control form-chip">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Order By</label>
+          <select name="order" class="form-select form-chip">
+            <option value="">Default (Newest)</option>
+            <option value="rating" {% if params.order == 'rating' %}selected{% endif %}>Rating ↑</option>
+            <option value="-rating" {% if params.order == '-rating' %}selected{% endif %}>Rating ↓</option>
+            <option value="published_date" {% if params.order == 'published_date' %}selected{% endif %}>Published Date ↑</option>
+            <option value="-published_date" {% if params.order == '-published_date' %}selected{% endif %}>Published Date ↓</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100 btn-rounded" type="submit">Apply</button>
+        </div>
+        <div class="col-md-2">
+          <a class="btn btn-outline-secondary w-100 btn-rounded" href="/books/">Reset</a>
+        </div>
+        <div class="col-md-5 text-md-end ms-auto">
+          <a class="btn btn-outline-dark btn-rounded" href="/api/books/?search={{ params.q }}&author={{ params.author }}&category={{ params.category }}&price_min={{ params.price_min }}&price_max={{ params.price_max }}&ordering={{ params.order }}">
+            View this query as API
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% for b in books %}
+  <div class="col-sm-6 col-md-4 col-lg-3">
+    <div class="card h-100">
+      {% if b.cover %}
+        <img src="{{ b.cover.url }}" class="card-img-top" alt="{{ b.title }}" style="height:220px; object-fit:cover; border-top-left-radius:1rem; border-top-right-radius:1rem;">
+      {% else %}
+        <div class="bg-light d-flex align-items-center justify-content-center" style="height:220px; border-top-left-radius:1rem; border-top-right-radius:1rem;">No Cover</div>
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ b.title|truncatechars:50 }}</h5>
+        <p class="card-text text-secondary mb-1">By <strong>{{ b.author.name }}</strong></p>
+        <p class="card-text small text-muted mb-2">Published: {{ b.published_date }}</p>
+        <div class="d-flex justify-content-between">
+          <span class="badge bg-success">★ {{ b.rating }}</span>
+          <span class="fw-bold">₹ {{ b.price }}</span>
+        </div>
+      </div>
+      <div class="card-footer bg-white border-0">
+        <a href="{% url 'book_detail' b.pk %}" class="btn btn-outline-primary w-100 btn-rounded">View</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-warning">No books found for your filters.</div></div>
+  {% endfor %}
+
+  <div class="col-12">
+    {% if is_paginated %}
+      <nav>
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?{% if params %}{{ params.urlencode }}&{% endif %}page=1">« First</a></li>
+            <li class="page-item"><a class="page-link" href="?{% if params %}{{ params.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ Prev</a></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?{% if params %}{{ params.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Next ›</a></li>
+            <li class="page-item"><a class="page-link" href="?{% if params %}{{ params.urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last »</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

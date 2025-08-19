@@ -1,0 +1,11 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="p-5 bg-white rounded-4 shadow-sm">
+  <h1 class="mb-3">Welcome to the Online Bookstore</h1>
+  <p class="text-secondary">Filter by category/price/author, search by title or author, order by rating or published date. API is also available.</p>
+  <div class="d-flex gap-2">
+    <a href="/books/" class="btn btn-primary btn-lg btn-rounded">Start Browsing</a>
+    <a href="/api/books/?search=python&ordering=-rating" class="btn btn-outline-secondary btn-lg btn-rounded">Try API</a>
+  </div>
+</div>
+{% endblock %}
